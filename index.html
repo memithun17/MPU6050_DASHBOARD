@@ -1,37 +1,57 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>MPU6050 Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPU6050 Live Data</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <meta http-equiv="refresh" content="5"> <!-- Auto-refresh every 5s -->
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; }
+    canvas { max-width: 600px; margin: 20px auto; display: block; }
+  </style>
 </head>
 <body>
   <h1>MPU6050 Live Data</h1>
-  <canvas id="chart" width="400" height="200"></canvas>
-
+  <canvas id="myChart"></canvas>
   <script>
-    async function loadData() {
-      const sheetURL = "https://script.google.com/macros/s/AKfycbyfADPnirGcfMfp1E7td2sAlr6GMjy_7zls9LKtcehOODMCTVJkVqjMMOaZsxQWmc6U/exec";
-      const response = await fetch(sheetURL);
-      const data = await response.json();
-      
-      const timestamps = data.map(row => row.time);
-      const ax = data.map(row => row.ax);
+    const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOPJiKBzDSEsqWEtXhA9sWpgBMTNDMlTNjyWRqr3BR55AwmZw3p8_tnlUt-F8vscxGnl2Bjg1aiOSj/pubhtml";
 
-      new Chart(document.getElementById('chart'), {
+    async function fetchData() {
+      const response = await fetch(sheetUrl);
+      const data = await response.text();
+      const rows = data.split("\n").slice(1); // Skip header
+      const labels = [];
+      const accelX = [];
+
+      rows.forEach(row => {
+        const cols = row.split(",");
+        labels.push(cols[0]);   // Time column
+        accelX.push(parseFloat(cols[1])); // Accel X column
+      });
+
+      return { labels, accelX };
+    }
+
+    async function renderChart() {
+      const { labels, accelX } = await fetchData();
+      const ctx = document.getElementById('myChart').getContext('2d');
+      new Chart(ctx, {
         type: 'line',
         data: {
-          labels: timestamps,
+          labels: labels,
           datasets: [{
-            label: 'AX',
-            data: ax,
+            label: 'Acceleration X',
+            data: accelX,
             borderColor: 'blue',
+            borderWidth: 2,
             fill: false
           }]
         }
       });
     }
-    loadData();
+
+    renderChart();
+    setInterval(renderChart, 3000); // Refresh every 3 seconds
   </script>
 </body>
 </html>
