@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MPU6050 Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta http-equiv="refresh" content="5"> <!-- Auto-refresh every 5s -->
+</head>
+<body>
+  <h1>MPU6050 Live Data</h1>
+  <canvas id="chart" width="400" height="200"></canvas>
+
+  <script>
+    async function loadData() {
+      const sheetURL = "https://script.google.com/macros/s/AKfycbyfADPnirGcfMfp1E7td2sAlr6GMjy_7zls9LKtcehOODMCTVJkVqjMMOaZsxQWmc6U/exec";
+      const response = await fetch(sheetURL);
+      const data = await response.json();
+      
+      const timestamps = data.map(row => row.time);
+      const ax = data.map(row => row.ax);
+
+      new Chart(document.getElementById('chart'), {
+        type: 'line',
+        data: {
+          labels: timestamps,
+          datasets: [{
+            label: 'AX',
+            data: ax,
+            borderColor: 'blue',
+            fill: false
+          }]
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>
